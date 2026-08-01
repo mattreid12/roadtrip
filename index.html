@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Road Trip — August 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --ink:#13243b;
+    --ink-soft:#44576c;
+    --paper:#e9ecf0;
+    --panel:#ffffff;
+    --amber:#e6a02f;
+    --amber-deep:#bd7d12;
+    --teal:#22707a;
+    --brick:#b0512b;
+    --line:#d3d9df;
+    --font-display:'Bricolage Grotesque', system-ui, sans-serif;
+    --font-body:'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono:'Space Mono', ui-monospace, monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(34,112,122,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 5%, rgba(230,160,47,.10), transparent 55%),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:940px; margin:0 auto; padding:0 20px 80px;}
+
+  a{color:var(--teal); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  .mono{font-family:var(--font-mono);}
+  .eyebrow{
+    font-family:var(--font-mono); font-size:.7rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--amber-deep); font-weight:700;
+  }
+
+  /* ---------- Hero ---------- */
+  header.hero{padding:70px 0 30px; animation:rise .7s ease both;}
+  .kicker{
+    font-family:var(--font-mono); font-size:.72rem; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--ink-soft);
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(2.5rem, 7vw, 4.4rem);
+    line-height:.98;
+    letter-spacing:-.02em;
+    margin:.28em 0 .3em;
+    max-width:14ch;
+  }
+  h1 .brick{color:var(--brick);}
+  .lede{font-size:1.08rem; color:var(--ink-soft); max-width:56ch; margin:0 0 22px;}
+  .meta{display:flex; flex-wrap:wrap; gap:8px 10px; font-family:var(--font-mono); font-size:.74rem; color:var(--ink);}
+  .meta span{background:var(--panel); border:1px solid var(--line); border-radius:100px; padding:5px 12px;}
+
+  /* route ribbon */
+  .ribbon{margin:30px 0 6px; overflow-x:auto; padding-bottom:6px;}
+  .ribbon ol{display:flex; align-items:flex-start; gap:0; list-style:none; margin:0; padding:0; min-width:max-content;}
+  .ribbon li{position:relative; display:flex; flex-direction:column; align-items:center; padding:0 14px;}
+  .ribbon li::before{content:""; position:absolute; top:9px; left:-50%; right:50%; height:2px; background:var(--amber);}
+  .ribbon li:first-child::before{display:none;}
+  .ribbon .dot{width:20px; height:20px; border-radius:50%; background:var(--paper); border:2px solid var(--amber); position:relative; z-index:1;}
+  .ribbon li.end .dot{background:var(--amber);}
+  .ribbon .lbl{font-family:var(--font-mono); font-size:.66rem; margin-top:8px; color:var(--ink-soft); white-space:nowrap;}
+
+  /* ---------- Route / legs ---------- */
+  .route{position:relative; margin-top:26px;}
+  .route::before{content:""; position:absolute; left:18px; top:8px; bottom:26px; width:2px;
+    background:linear-gradient(var(--amber), var(--amber) 92%, transparent);}
+  .leg{position:relative; padding-left:54px; margin-bottom:20px;}
+  .node{position:absolute; left:8px; top:2px; width:22px; height:22px; border-radius:50%;
+    background:var(--paper); border:2px solid var(--amber); display:flex; align-items:center; justify-content:center;}
+  .node svg{width:12px; height:12px; stroke:var(--ink); fill:none; stroke-width:1.6;}
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px;
+    box-shadow:0 1px 0 rgba(19,36,59,.03), 0 10px 24px -18px rgba(19,36,59,.28);
+    transition:transform .18s ease, box-shadow .18s ease;}
+  .leg > .card:hover{transform:translateY(-2px); box-shadow:0 14px 30px -18px rgba(19,36,59,.4);}
+  .card h3{font-family:var(--font-display); font-weight:700; font-size:1.32rem; margin:.15em 0 .1em; letter-spacing:-.01em;}
+  .card h3 a{color:var(--ink);}
+  .card p{margin:.5em 0 0; color:var(--ink-soft); font-size:.97rem;}
+  .toprow{display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between;}
+
+  .pill{font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:4px 10px; border-radius:100px; white-space:nowrap; font-weight:700;}
+  .pill.fixed{background:rgba(34,112,122,.12); color:var(--teal);}
+  .pill.flex{background:transparent; color:var(--teal); border:1px solid rgba(34,112,122,.45);}
+  .pill.tobook{background:var(--amber); color:#3a2600;}
+
+  .chip{display:inline-flex; align-items:center; gap:6px; margin-top:12px; font-family:var(--font-mono);
+    font-size:.7rem; color:var(--ink-soft); background:var(--paper); border:1px solid var(--line);
+    border-radius:8px; padding:5px 10px;}
+  .chip svg{width:12px; height:12px; stroke:var(--amber-deep); fill:none; stroke-width:1.6;}
+
+  .thumb{float:right; width:132px; margin:0 0 10px 16px;}
+
+  /* Hamburg feature */
+  .leg.feature .card{border-color:rgba(230,160,47,.55); box-shadow:0 14px 34px -20px rgba(189,125,18,.5);}
+  .leg.feature .card::before{content:""; display:block; height:3px; width:44px; background:var(--amber); border-radius:3px; margin-bottom:12px;}
+  .facts{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 6px;}
+  .fact{font-family:var(--font-mono); font-size:.7rem; color:var(--ink); background:var(--paper);
+    border:1px solid var(--line); border-radius:8px; padding:6px 10px;}
+  .fact b{color:var(--brick);}
+
+  .day{margin-top:16px; padding-top:14px; border-top:1px dashed var(--line);}
+  .day .eyebrow{display:block; margin-bottom:4px;}
+  .day p{margin:.25em 0 0;}
+  .steer{color:var(--ink); font-weight:500;}
+  .steer::before{content:"→ "; color:var(--amber-deep); font-weight:700;}
+
+  .sights{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:14px; margin-top:20px;}
+  .sight{background:var(--paper); border:1px solid var(--line); border-radius:12px; overflow:hidden;
+    display:flex; flex-direction:column; transition:transform .18s ease;}
+  .sight:hover{transform:translateY(-3px);}
+  .photo{position:relative; aspect-ratio:3/2; overflow:hidden;
+    background:linear-gradient(135deg, var(--teal), var(--ink));}
+  .photo::after{content:attr(data-label); position:absolute; inset:0; z-index:0; display:flex;
+    align-items:center; justify-content:center; text-align:center; padding:10px;
+    font-family:var(--font-mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.9);}
+  .photo img{position:absolute; inset:0; z-index:1; width:100%; height:100%; object-fit:cover; display:block;}
+  .sbody{padding:11px 13px 14px; display:flex; flex-direction:column; gap:6px; flex:1;}
+  .sbody h4{font-family:var(--font-display); font-weight:700; font-size:1rem; margin:0;}
+  .sbody p{margin:0; font-size:.82rem; color:var(--ink-soft); flex:1;}
+  .slinks{display:flex; flex-wrap:wrap; gap:8px 12px; font-family:var(--font-mono); font-size:.72rem;}
+
+  /* drive segments & day-trips */
+  .drive{position:relative; padding-left:54px; margin:-2px 0 20px;}
+  .drive .node{border-style:dashed; border-color:var(--amber-deep);}
+  .dcard{background:rgba(255,255,255,.5); border:1px dashed #c7ccd3; border-radius:12px; padding:13px 16px;}
+  .dcard .eyebrow{color:var(--teal);}
+  .stops{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:11px;}
+  .stops li{font-size:.9rem; color:var(--ink-soft); line-height:1.5;}
+  .stops b{font-family:var(--font-display); font-weight:700; font-size:1rem;}
+  .stops b a{color:var(--ink);}
+  .tag{display:inline-block; font-family:var(--font-mono); font-size:.58rem; letter-spacing:.05em;
+    text-transform:uppercase; padding:2px 8px; border-radius:100px; margin-left:7px; vertical-align:middle; font-weight:700;}
+  .tag.pick{background:var(--amber); color:#3a2600;}
+  .tag.detour{background:rgba(34,112,122,.12); color:var(--teal);}
+  .daytrip{margin-top:16px; padding:14px 16px; background:rgba(34,112,122,.06);
+    border:1px solid rgba(34,112,122,.22); border-radius:12px;}
+  .daytrip .eyebrow{color:var(--teal); display:block; margin-bottom:6px;}
+  .daytrip ul{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:9px;}
+  .daytrip li{font-size:.9rem; color:var(--ink-soft); line-height:1.5;}
+  .daytrip b{font-family:var(--font-display); font-weight:700; font-size:1rem;}
+  .daytrip b a{color:var(--ink);}
+
+  /* book-ahead */
+  .book{display:inline-block; font-family:var(--font-mono); font-size:.56rem; letter-spacing:.06em;
+    text-transform:uppercase; font-weight:700; padding:2px 8px; border-radius:100px;
+    background:var(--brick); color:#fff; margin-left:7px; vertical-align:middle; white-space:nowrap;}
+  .bookahead{margin:28px 0 6px; background:var(--panel); border:1px solid var(--line);
+    border-left:5px solid var(--brick); border-radius:12px; padding:18px 22px;
+    box-shadow:0 10px 26px -18px rgba(176,81,43,.5);}
+  .bookahead h2{font-family:var(--font-display); font-weight:800; font-size:1.45rem; letter-spacing:-.01em; margin:0; display:flex; align-items:center; gap:9px;}
+  .bookahead h2 svg{width:20px; height:20px; stroke:var(--brick); fill:none; stroke-width:1.8;}
+  .bookahead > p{margin:.35em 0 0; color:var(--ink-soft); font-size:.9rem;}
+  .balist{list-style:none; margin:15px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:0 22px;}
+  .balist li{display:flex; gap:10px; align-items:baseline; font-size:.9rem; color:var(--ink-soft); padding:9px 0; border-top:1px solid var(--line);}
+  .balist b{font-family:var(--font-display); font-weight:700; font-size:.96rem;}
+  .balist b a{color:var(--ink);}
+  .lvl{font-family:var(--font-mono); font-size:.55rem; letter-spacing:.04em; text-transform:uppercase; font-weight:700;
+    padding:3px 8px; border-radius:100px; flex:none; align-self:flex-start; margin-top:1px; min-width:74px; text-align:center;}
+  .lvl.ess{background:var(--brick); color:#fff;}
+  .lvl.adv{background:transparent; color:var(--brick); border:1px solid rgba(176,81,43,.5);}
+  .lvl.opt{background:rgba(19,36,59,.08); color:var(--ink-soft);}
+
+  /* checklist */
+  .todo{margin-top:34px;}
+  .todo h2, .foot h2{font-family:var(--font-display); font-weight:700; font-size:1.5rem; letter-spacing:-.01em; margin:0 0 4px;}
+  .todo ul{list-style:none; margin:14px 0 0; padding:0;}
+  .todo li{display:flex; gap:11px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--line); font-size:.97rem;}
+  .todo input{margin-top:4px; width:16px; height:16px; accent-color:var(--amber-deep); flex:none;}
+  .todo li.key{font-weight:600; color:var(--ink);}
+
+  footer{margin-top:46px; padding-top:18px; border-top:2px solid var(--ink);
+    font-family:var(--font-mono); font-size:.72rem; color:var(--ink-soft); display:flex; flex-wrap:wrap; gap:6px 16px; justify-content:space-between;}
+
+  @keyframes rise{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important; scroll-behavior:auto !important;}
+  }
+  @media (max-width:560px){
+    .thumb{float:none; width:100%; margin:12px 0 0;}
+    h1{font-size:clamp(2.1rem,10vw,3rem);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">Road trip · 15–31 August 2026</div>
+    <h1>The long way to <span class="brick">Billund</span> &amp; home</h1>
+    <p class="lede">England to the Netherlands, up through Germany to Denmark, then home via Bruges. Kept deliberately loose — options laid out, with a steer toward what we'd actually pick.</p>
+    <div class="meta">
+      <span>2 adults + 2 kids (12 &amp; 10)</span>
+      <span>By car</span>
+      <span>Out: ferry Harwich → Hook of Holland</span>
+      <span>Back: Eurotunnel Calais → Folkestone</span>
+    </div>
+
+    <nav class="ribbon" aria-label="Route overview">
+      <ol>
+        <li><span class="dot"></span><span class="lbl">Harwich</span></li>
+        <li><span class="dot"></span><span class="lbl">Koningshof</span></li>
+        <li><span class="dot"></span><span class="lbl">Amsterdam</span></li>
+        <li><span class="dot"></span><span class="lbl">Hamburg</span></li>
+        <li><span class="dot"></span><span class="lbl">Billund</span></li>
+        <li><span class="dot"></span><span class="lbl">Bremen</span></li>
+        <li><span class="dot"></span><span class="lbl">Bruges</span></li>
+        <li class="end"><span class="dot"></span><span class="lbl">Folkestone</span></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="bookahead">
+    <h2><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2"/><circle cx="12" cy="13" r="8"/><path d="M5 3 2 6M19 3l3 3"/></svg>Book ahead</h2>
+    <p>Timed-entry or sell-out spots — sort these online before you go. <b>Essential</b> = you likely won't get in otherwise; <b>Advisable</b> = smoother or cheaper booked ahead.</p>
+    <ul class="balist">
+      <li><span class="lvl ess">Essential</span><span><b><a href="https://www.google.com/maps/search/?api=1&query=Van+Gogh+Museum+Amsterdam">Van Gogh Museum</a></b>, Amsterdam — timed tickets only, regularly sells out.</span></li>
+      <li><span class="lvl ess">Essential</span><span><b><a href="https://www.google.com/maps/search/?api=1&query=Miniatur+Wunderland+Hamburg">Miniatur Wunderland</a></b>, Hamburg — the one true must-book of the trip.</span></li>
+      <li><span class="lvl ess">Essential</span><span><b><a href="https://www.google.com/maps/search/?api=1&query=Sint+Baafskathedraal+Ghent">Ghent Altarpiece</a></b> (St Bavo's), Ghent — timed entry for the van Eyck panels.</span></li>
+      <li><span class="lvl adv">Advisable</span><span><b><a href="https://www.google.com/maps/search/?api=1&query=This+is+Holland+Amsterdam">This is Holland</a></b>, Amsterdam Noord — timed slots.</span></li>
+      <li><span class="lvl adv">Advisable</span><span><b><a href="https://www.google.com/maps/search/?api=1&query=Kroller-Muller+Museum+Hoge+Veluwe">Kröller-Müller</a></b>, Hoge Veluwe — timed tickets in summer (drive-day stop).</span></li>
+      <li><span class="lvl adv">Advisable</span><span><b><a href="https://www.google.com/maps/search/?api=1&query=Elbphilharmonie+Plaza+Hamburg">Elbphilharmonie Plaza</a></b>, Hamburg — grab the free timed Plaza ticket.</span></li>
+      <li><span class="lvl adv">Advisable</span><span><b><a href="https://www.google.com/maps/search/?api=1&query=Legoland+Billund">Legoland Billund</a></b> — cheaper and timed when booked online.</span></li>
+      <li><span class="lvl opt">If wanted</span><span><b><a href="https://www.google.com/maps/search/?api=1&query=Anne+Frank+House+Amsterdam">Anne Frank House</a></b>, Amsterdam — only if it's on your list; tickets release ~6 weeks ahead and vanish fast.</span></li>
+    </ul>
+  </section>
+
+  <main class="route">
+
+    <!-- 1 -->
+    <section class="leg">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17h16l-2 4H6z"/><path d="M6 17V9h9l3 5"/><path d="M12 9V5"/></svg></span>
+      <div class="card">
+        <div class="toprow"><span class="eyebrow">Sat 15 → Sun 16 Aug</span><span class="pill fixed">Booked · fixed</span></div>
+        <h3>Overnight ferry to the Continent</h3>
+        <p>Harwich → Hook of Holland overnight; arrive on the 16th, then about 45 minutes on to Koningshof.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="leg">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
+      <div class="card">
+        <div class="toprow"><span class="eyebrow">Sun 16 – Wed 19 · 4 nights</span><span class="pill fixed">Booked · fixed</span></div>
+        <div class="thumb"><div class="photo" data-label="Noordwijk coast"><img src="https://loremflickr.com/300/200/netherlands,coast" alt="" loading="lazy" onerror="this.remove()"></div></div>
+        <h3><a href="https://www.google.com/maps/search/?api=1&query=Vakantiepark+Koningshof+Rijnsburg">Vakantiepark Koningshof, Rijnsburg</a></h3>
+        <p>Coast-and-dunes base for the first stretch, ~40 min from Amsterdam. Do Amsterdam properly on a day-trip from here — and tick off <b>This is Holland</b> — so the overnight on the 20th can be all about position and price.</p>
+        <div class="daytrip">
+          <span class="eyebrow">Into Amsterdam by public transport · ~1 hr 10</span>
+          <ul>
+            <li><b>Bus 20/21</b> from Sportpark Rijnsburg (~600 m walk) to <b>Leiden Centraal</b> — ~15 min, every 20 min, roughly 07:00–23:00.</li>
+            <li>Then a <b>direct Intercity</b> Leiden → <b>Amsterdam Centraal</b> — ~35 min, ~4/hour. Tap in and out with contactless (OVpay) — no need to buy paper tickets.</li>
+            <li><b>Hybrid alternative:</b> drive 5–10 min to <b>Voorhout</b> or <b>Sassenheim</b> station (free parking) and take the train straight in.</li>
+            <li>Coming back, the last Leiden → Rijnsburg bus is ~23:00 — plan the evening around it (or taxi the last leg from Leiden).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="leg">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
+      <div class="card">
+        <div class="toprow"><span class="eyebrow">Thu 20 · 1 night</span><span class="pill flex">Booked · flexible</span></div>
+        <div class="thumb"><div class="photo" data-label="Amsterdam"><img src="https://loremflickr.com/300/200/amsterdam,canal" alt="" loading="lazy" onerror="this.remove()"></div></div>
+        <h3><a href="https://www.google.com/maps/search/?api=1&query=Hampton+by+Hilton+Amsterdam+Arena+Boulevard">Hampton by Hilton Amsterdam ArenA</a></h3>
+        <p>~10 min by train to Centraal, right on the A1 for the Hamburg run, family room, both kids free, breakfast in. Parking: hotel garage, or the cheap <b>P+R ArenA (~€6/24h)</b> if we metro in — the events calendar is clear for the 20th.</p>
+        <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Amsterdam → Hamburg ~4.5 hrs (next day)</span>
+      </div>
+    </section>
+
+    <!-- drive: Amsterdam -> Hamburg -->
+    <div class="drive">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M7 6h8l2 2-2 2H7z"/></svg></span>
+      <div class="dcard">
+        <span class="eyebrow">On the road · Amsterdam → Hamburg · ~4.5 hrs</span>
+        <ul class="stops">
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Kroller-Muller+Museum+Hoge+Veluwe">Hoge Veluwe &amp; Kröller-Müller</a></b><span class="tag pick">Worth the detour</span><span class="book">Book ahead</span><br>Cycle a national park on free white bikes, then a world-class Van Gogh collection and open-air sculpture garden. ~1 hr in, 15 min off the A1.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Osnabruck+Altstadt">Osnabrück</a></b><span class="tag detour">Leg-stretch</span><br>Handsome old town roughly halfway — an easy lunch stop.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 4 · HAMBURG -->
+    <section class="leg feature" id="hamburg">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
+      <div class="card">
+        <div class="toprow"><span class="eyebrow">Fri 21 – Sat 22 · 2 nights · Hamburg</span><span class="pill flex">Booked · flexible</span></div>
+        <h3><a href="https://www.google.com/maps/search/?api=1&query=Novotel+Hamburg+City+Alster">Novotel Hamburg City Alster</a></h3>
+        <p>Base in Hohenfelde — the U-Bahn (Lübecker Straße, U1/U3) is at the door and the Alster is a short walk. The <b>Hamburger DOM</b> summer funfair is on all weekend (plus a basketball Super Cup), so the city's lively but not disrupted, and neither is near the hotel.</p>
+
+        <div class="facts">
+          <span class="fact"><b>Get around:</b> HVV group/family day ticket — U-Bahn, S-Bahn &amp; harbour ferries</span>
+          <span class="fact"><b>Parking:</b> hotel garage €27/night, or P+R (Veddel / U1) ~€2–4/day</span>
+        </div>
+
+        <div class="day">
+          <span class="eyebrow">Friday evening — arrive &amp; ease in</span>
+          <p>Walk down to the Außenalster for a waterside dinner, then U3 to Feldstraße for the DOM funfair and its <b>Friday-only fireworks (~22:30)</b>.</p>
+          <p class="steer">Do both — early lakeside dinner, then the DOM. Fireworks only happen Friday, so don't save it for Saturday.</p>
+        </div>
+
+        <div class="day">
+          <span class="eyebrow">Saturday — the big day</span>
+          <p>Anchor it on Miniatur Wunderland (pre-book!), then let the Speicherstadt, Elbphilharmonie Plaza and the harbour flow around it.</p>
+          <p class="steer">Mid-morning Miniatur Wunderland → Speicherstadt → Elbphilharmonie Plaza → harbour &amp; the 62 ferry. A full, happy day — leave the evening loose.</p>
+        </div>
+
+        <div class="day">
+          <span class="eyebrow">Sunday morning — before Billund</span>
+          <p>Optional early start at the Altona <b>Fischmarkt</b> (Sun 5:00–9:30) for atmosphere and breakfast, then north to Billund (~3 hrs). Or a relaxed breakfast and an easy getaway.</p>
+        </div>
+
+        <div class="sights">
+          <article class="sight">
+            <div class="photo" data-label="Außenalster"><img src="https://loremflickr.com/400/280/alster" alt="Alster lake" loading="lazy" onerror="this.remove()"></div>
+            <div class="sbody"><h4>Außenalster</h4><p>Lakeside stroll on your doorstep — kiosks, boats, sunset.</p>
+              <div class="slinks"><a href="https://www.google.com/maps/search/?api=1&query=Aussenalster+Hamburg">Map &amp; photos ↗</a></div></div>
+          </article>
+          <article class="sight">
+            <div class="photo" data-label="Hamburger DOM"><img src="https://loremflickr.com/400/280/funfair" alt="Funfair" loading="lazy" onerror="this.remove()"></div>
+            <div class="sbody"><h4>Hamburger DOM</h4><p>Huge summer funfair; Friday fireworks ~22:30. U3 to Feldstraße.</p>
+              <div class="slinks"><a href="https://www.google.com/maps/search/?api=1&query=Hamburger+DOM+Heiligengeistfeld">Map &amp; photos ↗</a></div></div>
+          </article>
+          <article class="sight">
+            <div class="photo" data-label="Miniatur Wunderland"><img src="https://loremflickr.com/400/280/model,railway" alt="Model railway" loading="lazy" onerror="this.remove()"></div>
+            <div class="sbody"><h4>Miniatur Wunderland <span class="book">Book ahead</span></h4><p>World's biggest model railway — a genuine highlight. Pre-book a timed slot.</p>
+              <div class="slinks"><a href="https://www.miniatur-wunderland.com">Book tickets ↗</a><a href="https://www.google.com/maps/search/?api=1&query=Miniatur+Wunderland+Hamburg">Map ↗</a></div></div>
+          </article>
+          <article class="sight">
+            <div class="photo" data-label="Speicherstadt"><img src="https://loremflickr.com/400/280/speicherstadt" alt="Speicherstadt" loading="lazy" onerror="this.remove()"></div>
+            <div class="sbody"><h4>Speicherstadt</h4><p>UNESCO red-brick warehouse district &amp; canals — right by the Wunderland.</p>
+              <div class="slinks"><a href="https://www.google.com/maps/search/?api=1&query=Speicherstadt+Hamburg">Map &amp; photos ↗</a></div></div>
+          </article>
+          <article class="sight">
+            <div class="photo" data-label="Elbphilharmonie"><img src="https://loremflickr.com/400/280/elbphilharmonie" alt="Elbphilharmonie" loading="lazy" onerror="this.remove()"></div>
+            <div class="sbody"><h4>Elbphilharmonie Plaza <span class="book">Book ahead</span></h4><p>Free/timed viewing level — 360° harbour views and a fun escalator up.</p>
+              <div class="slinks"><a href="https://www.google.com/maps/search/?api=1&query=Elbphilharmonie+Plaza+Hamburg">Map &amp; photos ↗</a></div></div>
+          </article>
+          <article class="sight">
+            <div class="photo" data-label="Landungsbrücken"><img src="https://loremflickr.com/400/280/harbour,ship" alt="Harbour" loading="lazy" onerror="this.remove()"></div>
+            <div class="sbody"><h4>Landungsbrücken</h4><p>Harbour boat trip among the big ships, or the 62 ferry (day-ticket).</p>
+              <div class="slinks"><a href="https://www.google.com/maps/search/?api=1&query=Landungsbruecken+Hamburg">Map &amp; photos ↗</a></div></div>
+          </article>
+          <article class="sight">
+            <div class="photo" data-label="Planten un Blomen"><img src="https://loremflickr.com/400/280/botanical,garden" alt="Park" loading="lazy" onerror="this.remove()"></div>
+            <div class="sbody"><h4>Planten un Blomen</h4><p>Central park; free open-air water-light concerts ~22:00.</p>
+              <div class="slinks"><a href="https://www.google.com/maps/search/?api=1&query=Planten+un+Blomen+Hamburg">Map &amp; photos ↗</a></div></div>
+          </article>
+          <article class="sight">
+            <div class="photo" data-label="Altona Fischmarkt"><img src="https://loremflickr.com/400/280/fish,market" alt="Fish market" loading="lazy" onerror="this.remove()"></div>
+            <div class="sbody"><h4>Altona Fischmarkt</h4><p>Sun 5:00–9:30 — lively, only-in-Hamburg. Optional early start.</p>
+              <div class="slinks"><a href="https://www.google.com/maps/search/?api=1&query=Fischmarkt+Altona+Hamburg">Map &amp; photos ↗</a></div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- drive: Hamburg -> Billund -->
+    <div class="drive">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M7 6h8l2 2-2 2H7z"/></svg></span>
+      <div class="dcard">
+        <span class="eyebrow">On the road · Hamburg → Billund · ~3 hrs</span>
+        <ul class="stops">
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Wikinger+Museum+Haithabu+Schleswig">Haithabu Viking Museum</a></b><span class="tag detour">Kids' favourite</span><br>Reconstructed Viking houses on the water near Schleswig, hands-on — roughly on the A7.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Jelling+Stones+Denmark">Jelling</a></b><span class="tag pick">Our pick</span><br>The Jelling Stones — Viking royal runestones and a brilliant visitor centre, 30 min before Billund. Free.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Holstentor+Lubeck">Lübeck</a></b><span class="tag detour">Bigger detour</span><br>Marzipan, the Holstentor and a UNESCO old town, ~45 min east of the route.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <section class="leg">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
+      <div class="card">
+        <div class="toprow"><span class="eyebrow">Sun 23 – Thu 27 · 5 nights</span><span class="pill fixed">Booked · fixed</span></div>
+        <div class="thumb"><div class="photo" data-label="Billund"><img src="https://loremflickr.com/300/200/legoland" alt="" loading="lazy" onerror="this.remove()"></div></div>
+        <h3><a href="https://www.google.com/maps/search/?api=1&query=Lalandia+Billund">Lalandia, Billund</a></h3>
+        <p>The Denmark anchor of the trip — Lalandia and Legoland country.</p>
+        <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Hamburg → Billund ~3 hrs</span>
+        <div class="daytrip">
+          <span class="eyebrow">Day-trip idea · the Wadden Sea coast · ~1 hr west</span>
+          <ul>
+            <li><b><a href="https://www.google.com/maps/search/?api=1&query=Ribe+Denmark">Ribe</a></b> — Denmark's oldest town: medieval streets, the cathedral and the hands-on Ribe VikingeCenter (~40 min from Billund, on the way).</li>
+            <li><b><a href="https://www.google.com/maps/search/?api=1&query=Men+at+Sea+Esbjerg">Esbjerg</a></b> — the giant "Men at Sea" figures, the Fisheries &amp; Maritime Museum (seals!) and the UNESCO Wadden Sea tidal flats.</li>
+            <li><b><a href="https://www.google.com/maps/search/?api=1&query=Givskud+Zoo+Zootopia">Givskud Zoo · Zootopia</a></b> — safari park &amp; dinosaurs, ~20 min from Lalandia if you'd rather stay close.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- drive: Billund -> Bremen -->
+    <div class="drive">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M7 6h8l2 2-2 2H7z"/></svg></span>
+      <div class="dcard">
+        <span class="eyebrow">On the road · Billund → Bremen · ~4.25 hrs</span>
+        <ul class="stops">
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Lueneburg+Altstadt">Lüneburg</a></b><span class="tag pick">Our pick</span><br>Crooked-gabled Hanseatic old town just before Hamburg — a lovely lunch break.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Wikinger+Museum+Haithabu+Schleswig">Haithabu / Schleswig</a></b><span class="tag detour">If not already</span><br>The Viking houses, if you didn't catch them heading up.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <section class="leg">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
+      <div class="card">
+        <div class="toprow"><span class="eyebrow">Fri 28 · 1 night</span><span class="pill tobook">To book</span></div>
+        <div class="thumb"><div class="photo" data-label="Bremen"><img src="https://loremflickr.com/300/200/bremen" alt="" loading="lazy" onerror="this.remove()"></div></div>
+        <h3><a href="https://www.google.com/maps/search/?api=1&query=Moxy+Bremen">Moxy Bremen</a></h3>
+        <p>~£135 family room — <b>still to book</b>. A lovely evening stop: the UNESCO market square, the Bremen Town Musicians and the fairytale Schnoor lanes.</p>
+        <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Billund → Bremen ~4.25 hrs</span>
+      </div>
+    </section>
+
+    <!-- drive: Bremen -> Bruges -->
+    <div class="drive">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M7 6h8l2 2-2 2H7z"/></svg></span>
+      <div class="dcard">
+        <span class="eyebrow">On the road · Bremen → Bruges · ~5.25 hrs (the long one)</span>
+        <ul class="stops">
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Utrecht+Dom+Tower">Utrecht</a></b><span class="tag detour">Halfway</span><br>Canals with two-level wharves, the Dom Tower and the Miffy museum — a great mid-drive break.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Gravensteen+Ghent">Ghent</a></b><span class="tag pick">Our pick</span><span class="book">Book ahead</span><br>Gravensteen castle, St Bavo's and the van Eyck altarpiece, the Graslei quays — roll in late afternoon, then on to Bruges (~50 min).</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Antwerp+Central+Station">Antwerp</a></b><span class="tag detour">Alt near the end</span><br>Grand station, cathedral and chocolate, ~1.25 hrs before Bruges.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <section class="leg">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
+      <div class="card">
+        <div class="toprow"><span class="eyebrow">Sat 29 – Sun 30 · 2 nights</span><span class="pill flex">Booked · flexible</span></div>
+        <div class="thumb"><div class="photo" data-label="Bruges"><img src="https://loremflickr.com/300/200/bruges" alt="" loading="lazy" onerror="this.remove()"></div></div>
+        <h3><a href="https://www.google.com/maps/search/?api=1&query=Novotel+Brugge+Centrum">Novotel Brugge Centrum</a></h3>
+        <p>Historic-centre base for the last leg before home.</p>
+        <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Bremen → Bruges ~5.25 hrs</span>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="leg">
+      <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 12h16"/></svg></span>
+      <div class="card">
+        <div class="toprow"><span class="eyebrow">Mon 31 · 19:00</span><span class="pill fixed">Booked · fixed</span></div>
+        <h3>Eurotunnel, Calais → Folkestone</h3>
+        <p>Leave Bruges with a comfortable buffer for the run to Calais.</p>
+        <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Bruges → Calais ~1.25 hrs</span>
+      </div>
+    </section>
+
+  </main>
+
+  <section class="todo">
+    <h2>Open items</h2>
+    <ul>
+      <li class="key"><input type="checkbox"> <span><b>Book Moxy Bremen</b> (Fri 28) — family room, ~£135, flexible rate if possible.</span></li>
+      <li class="key"><input type="checkbox"> <span><b>Pre-book Miniatur Wunderland</b> — Saturday-morning slot (do this early).</span></li>
+      <li><input type="checkbox"> <span>Decide <b>Novotel Alster parking</b> — hotel garage vs P+R.</span></li>
+      <li><input type="checkbox"> <span>Plan the <b>Amsterdam day-trip</b> from Koningshof (fit This is Holland in here).</span></li>
+      <li><input type="checkbox"> <span>Optional — pick <b>dinner spots</b> near the Alster / harbour for Hamburg.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Living document — reorder, trim and add as plans settle.</span>
+    <span>Photos are indicative web images · updated 1 Aug 2026</span>
+  </footer>
+
+</div>
+</body>
+</html>
