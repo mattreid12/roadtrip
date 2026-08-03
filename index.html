@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Family Road Trip — August 2026</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
 
@@ -70,15 +72,18 @@
   .livelink{margin:15px 0 0; font-family:var(--font-mono); font-size:.74rem; color:var(--ink-soft);}
   .livelink a{color:var(--teal); word-break:break-all;}
 
-  /* route ribbon */
-  .ribbon{margin:30px 0 6px; overflow-x:auto; padding-bottom:6px;}
+  /* route ribbon — sticky scroll-spy nav */
+  .ribbon{position:sticky; top:0; z-index:1000; margin:0 -20px 8px; padding:9px 20px 7px; background:rgba(233,236,240,.93); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); border-bottom:1px solid var(--line); overflow-x:auto;}
   .ribbon ol{display:flex; align-items:flex-start; gap:0; list-style:none; margin:0; padding:0; min-width:max-content;}
-  .ribbon li{position:relative; display:flex; flex-direction:column; align-items:center; padding:0 14px;}
-  .ribbon li::before{content:""; position:absolute; top:9px; left:-50%; right:50%; height:2px; background:var(--amber);}
+  .ribbon li{position:relative; display:flex; flex-direction:column; align-items:center; padding:0 13px; cursor:pointer;}
+  .ribbon li::before{content:""; position:absolute; top:6px; left:-50%; right:50%; height:2px; background:var(--amber); opacity:.5;}
   .ribbon li:first-child::before{display:none;}
-  .ribbon .dot{width:20px; height:20px; border-radius:50%; background:var(--paper); border:2px solid var(--amber); position:relative; z-index:1;}
-  .ribbon li.end .dot{background:var(--amber);}
-  .ribbon .lbl{font-family:var(--font-mono); font-size:.66rem; margin-top:8px; color:var(--ink-soft); white-space:nowrap;}
+  .ribbon .dot{width:13px; height:13px; border-radius:50%; background:var(--paper); border:2px solid var(--amber); position:relative; z-index:1; transition:transform .15s ease, background .15s ease;}
+  .ribbon .lbl{font-family:var(--font-mono); font-size:.62rem; margin-top:6px; color:var(--ink-soft); white-space:nowrap; transition:color .15s ease;}
+  .ribbon li:hover .lbl{color:var(--ink);}
+  .ribbon li.active .dot{background:var(--amber); transform:scale(1.4); box-shadow:0 0 0 3px rgba(230,160,47,.3);}
+  .ribbon li.active .lbl{color:var(--ink); font-weight:700;}
+  .leg, .drive, .overview-sec, .bookahead{scroll-margin-top:64px;}
 
   /* ---------- Route / legs ---------- */
   .route{position:relative; margin-top:26px;}
@@ -161,6 +166,14 @@
   .daytrip b{font-family:var(--font-display); font-weight:700; font-size:1rem;}
   .daytrip b a{color:var(--ink);}
 
+  .rlabel{display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; font-weight:700; color:var(--ink); margin:14px 0 4px;}
+  .rlabel::before{content:""; width:10px; height:10px; border-radius:50%; background:var(--amber); flex:none;}
+  .rlabel.alt{margin-top:16px; padding-top:14px; border-top:1px dashed #c7ccd3;}
+  .rlabel.alt::before{background:var(--teal);}
+  .rnote{font-size:.82rem; color:var(--ink-soft); margin:4px 0 2px; font-style:italic;}
+  .timing{font-size:.84rem; color:var(--ink); background:rgba(230,160,47,.12); border:1px solid rgba(230,160,47,.4); border-radius:10px; padding:11px 13px; margin:14px 0 2px; line-height:1.5;}
+  .timing b{color:var(--brick);}
+
   /* book-ahead */
   .book{display:inline-block; font-family:var(--font-mono); font-size:.56rem; letter-spacing:.06em;
     text-transform:uppercase; font-weight:700; padding:2px 8px; border-radius:100px;
@@ -180,6 +193,23 @@
   .lvl.ess{background:var(--brick); color:#fff;}
   .lvl.adv{background:transparent; color:var(--brick); border:1px solid rgba(176,81,43,.5);}
   .lvl.opt{background:rgba(19,36,59,.08); color:var(--ink-soft);}
+
+  /* maps */
+  .mapwrap{margin:16px 0 2px;}
+  .map{height:320px; border-radius:12px; border:1px solid var(--line); background:#dfe4e8; z-index:0;}
+  .map.tall{height:440px;}
+  .mapcap{font-family:var(--font-mono); font-size:.68rem; color:var(--ink-soft); margin:7px 2px 0; display:flex; flex-wrap:wrap; gap:4px 14px;}
+  .mapcap .k{display:inline-flex; align-items:center; gap:5px;}
+  .mapcap .k::before{content:""; width:12px; height:3px; border-radius:2px; background:var(--amber);}
+  .mapcap .k.teal::before{background:var(--teal);}
+  .mapcap .k.dot::before{width:9px; height:9px; border-radius:50%;}
+  .maphint{font-family:var(--font-mono); font-size:.66rem; color:var(--ink-soft); margin-top:5px;}
+  .leaflet-container{font-family:var(--font-body); font-size:.8rem;}
+  .map .placeholder{display:flex; align-items:center; justify-content:center; height:100%; color:var(--ink-soft); font-family:var(--font-mono); font-size:.8rem; text-align:center; padding:12px;}
+  .overview-sec{margin:26px 0 6px;}
+  .overview-sec h2{font-family:var(--font-display); font-weight:800; font-size:1.5rem; letter-spacing:-.01em; margin:0 0 4px; display:flex; align-items:center; gap:9px;}
+  .overview-sec h2 svg{width:20px;height:20px;stroke:var(--amber-deep);fill:none;stroke-width:1.8;}
+  .overview-sec > p{margin:.2em 0 12px; color:var(--ink-soft); font-size:.92rem;}
 
   /* checklist */
   .todo{margin-top:34px;}
@@ -216,23 +246,30 @@
       <span>Back: Eurotunnel Calais → Folkestone</span>
     </div>
 
-    <p class="livelink">Live page · <a href="https://mattreid12.github.io/roadtrip/">mattreid12.github.io/roadtrip</a></p>
-
     <p class="live">Live version · <a href="https://mattreid12.github.io/roadtrip/">mattreid12.github.io/roadtrip</a></p>
 
-    <nav class="ribbon" aria-label="Route overview">
-      <ol>
-        <li><span class="dot"></span><span class="lbl">Harwich</span></li>
-        <li><span class="dot"></span><span class="lbl">Koningshof</span></li>
-        <li><span class="dot"></span><span class="lbl">Amsterdam</span></li>
-        <li><span class="dot"></span><span class="lbl">Hamburg</span></li>
-        <li><span class="dot"></span><span class="lbl">Billund</span></li>
-        <li><span class="dot"></span><span class="lbl">Bremen</span></li>
-        <li><span class="dot"></span><span class="lbl">Bruges</span></li>
-        <li class="end"><span class="dot"></span><span class="lbl">Folkestone</span></li>
-      </ol>
-    </nav>
   </header>
+
+  <nav class="ribbon" id="ribbon" aria-label="Jump to a stop">
+    <ol>
+      <li data-target="leg-ferry"><span class="dot"></span><span class="lbl">Harwich</span></li>
+      <li data-target="leg-koningshof"><span class="dot"></span><span class="lbl">Koningshof</span></li>
+      <li data-target="leg-amsterdam"><span class="dot"></span><span class="lbl">Amsterdam</span></li>
+      <li data-target="hamburg"><span class="dot"></span><span class="lbl">Hamburg</span></li>
+      <li data-target="leg-billund"><span class="dot"></span><span class="lbl">Billund</span></li>
+      <li data-target="leg-bremen"><span class="dot"></span><span class="lbl">Bremen</span></li>
+      <li data-target="leg-bruges"><span class="dot"></span><span class="lbl">Bruges</span></li>
+      <li data-target="leg-home" class="end"><span class="dot"></span><span class="lbl">Folkestone</span></li>
+    </ol>
+  </nav>
+
+  <section class="overview-sec">
+    <h2><svg viewBox="0 0 24 24"><path d="M9 20l-6-3V4l6 3 6-3 6 3v13l-6-3-6 3z"/><path d="M9 7v13M15 4v13"/></svg>The whole route</h2>
+    <p>The full end-to-end journey. <b>Tap a numbered stop or a leg of the line</b> to jump to that part of the plan below.</p>
+    <div class="map tall" id="map-overview"><div class="placeholder">Map loads with an internet connection…</div></div>
+    <div class="mapcap"><span class="k teal">Outward (scenic route)</span><span class="k">Return</span></div>
+    <div class="maphint">Tap a numbered stop to jump to its section · drag to pan · +/− to zoom</div>
+  </section>
 
   <section class="bookahead">
     <h2><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2"/><circle cx="12" cy="13" r="8"/><path d="M5 3 2 6M19 3l3 3"/></svg>Book ahead</h2>
@@ -253,17 +290,18 @@
   <main class="route">
 
     <!-- 1 -->
-    <section class="leg">
+    <section class="leg" id="leg-ferry">
       <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17h16l-2 4H6z"/><path d="M6 17V9h9l3 5"/><path d="M12 9V5"/></svg></span>
       <div class="card">
         <div class="toprow"><span class="eyebrow">Sat 15 → Sun 16 Aug</span><span class="pill fixed">Booked · fixed</span></div>
-        <h3>Overnight ferry to the Continent</h3>
-        <p>Harwich → Hook of Holland overnight; arrive on the 16th, then about 45 minutes on to Koningshof.</p>
+        <h3>Home → Southend → the overnight ferry</h3>
+        <p>Set off from <b>Surbiton</b> on the 15th with a <b>day in Southend-on-Sea</b> on the way, then on to <b>Harwich</b> for the evening ferry to Hook of Holland. Arrive the 16th, then ~45 min on to Koningshof.</p>
+        <div class="mapwrap"><div class="map" id="map-ferry"><div class="placeholder">Map loads with an internet connection…</div></div><div class="maphint">Driving route (solid) · ferry crossing (dashed) · day visit to Southend en route</div></div>
       </div>
     </section>
 
     <!-- 2 -->
-    <section class="leg">
+    <section class="leg" id="leg-koningshof">
       <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
       <div class="card">
         <div class="toprow"><span class="eyebrow">Sun 16 – Wed 19 · 4 nights</span><span class="pill fixed">Booked · fixed</span></div>
@@ -283,7 +321,7 @@
     </section>
 
     <!-- 3 -->
-    <section class="leg">
+    <section class="leg" id="leg-amsterdam">
       <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
       <div class="card">
         <div class="toprow"><span class="eyebrow">Thu 20 · 1 night</span><span class="pill flex">Booked · flexible</span></div>
@@ -299,6 +337,7 @@
           </ul>
         </div>
         <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Amsterdam → Hamburg ~4.5 hrs (next day)</span>
+        <div class="mapwrap"><div class="map" id="map-amsterdam"><div class="placeholder">Map loads with an internet connection…</div></div><div class="maphint">Tap a marker for each spot · Noord (overnight) + the south-side day-trip</div></div>
       </div>
     </section>
 
@@ -306,11 +345,24 @@
     <div class="drive">
       <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M7 6h8l2 2-2 2H7z"/></svg></span>
       <div class="dcard">
-        <span class="eyebrow">On the road · Amsterdam → Hamburg · ~4.5 hrs</span>
+        <span class="eyebrow">On the road · Amsterdam → Hamburg · two ways to do it</span>
+
+        <p class="rlabel">Direct · A1 east · ~4.5 hrs</p>
         <ul class="stops">
           <li><b><a href="https://www.google.com/maps/search/?api=1&query=Kroller-Muller+Museum+Hoge+Veluwe">Hoge Veluwe &amp; Kröller-Müller</a></b><span class="tag pick">Worth the detour</span><span class="book">Book ahead</span><br>Cycle a national park on free white bikes, then a world-class Van Gogh collection and open-air sculpture garden. ~1 hr in, 15 min off the A1.</li>
           <li><b><a href="https://www.google.com/maps/search/?api=1&query=Osnabruck+Altstadt">Osnabrück</a></b><span class="tag detour">Leg-stretch</span><br>Handsome old town roughly halfway — an easy lunch stop.</li>
         </ul>
+
+        <p class="rlabel alt">Scenic · over the Afsluitdijk · a full day</p>
+        <p class="rnote">Turns the drive into the day out — you'd reach Hamburg in the evening, so it's a trade against the Friday DOM/Alster night. Pick the scenery or the Hamburg evening.</p>
+        <ul class="stops">
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Edam+Netherlands">Edam</a></b><span class="tag detour">Cheese town</span><br>Postcard canals and cheese shops ~25 min north of Amsterdam. The open-air cheese market is Wednesdays in summer (so not on your Friday), but the town's lovely to wander any day — and Volendam's harbour is right next door if you want it.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Afsluitdijk+Wadden+Center+Kornwerderzand">Afsluitdijk</a></b><span class="tag pick">The experience</span><br>The epic 32 km dam across to Friesland — open sea on both sides. Break at the <b>Wadden Center</b> at Kornwerderzand (open Fri, rooftop views, café, hands-on exhibition). Note: the Vlieter monument/café has been under renovation, so check before relying on it.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Grote+Markt+Groningen">Groningen</a></b><span class="tag detour">Lunch</span><br>Lively student city — the Grote Markt, climb the Martini Tower, and plenty of lunch spots. Your midday call, and a good one.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Zuiderzeemuseum+Enkhuizen">Enkhuizen · Zuiderzee Museum</a></b><span class="tag detour">Optional · kids</span><br>Open-air museum of old Zuiderzee life — harbour, boats and trades — a fun add on the North Holland side before the dam.</li>
+        </ul>
+        <p class="timing"><b>Fireworks-friendly timing:</b> leave Amsterdam by ~9:00 (10:30 at the very latest) and you'll make the 22:30 DOM fireworks with dinner to spare. Rough day — Edam ~9:25 · Afsluitdijk/Wadden Center ~11:10 · Groningen lunch ~13:10 · Hamburg ~18:00–18:30. Keep the stops tight; the Wadden Center is your flex valve — trim it to a 15-minute viewpoint stop to claw back an hour if you're behind.</p>
+        <div class="mapwrap"><div class="map" id="map-ams-ham"><div class="placeholder">Map loads with an internet connection…</div></div><div class="mapcap"><span class="k">Direct (A1 east)</span><span class="k teal">Scenic (Afsluitdijk)</span></div></div>
       </div>
     </div>
 
@@ -386,6 +438,7 @@
               <div class="slinks"><a href="https://www.google.com/maps/search/?api=1&query=Fischmarkt+Altona+Hamburg">Map &amp; photos ↗</a></div></div>
           </article>
         </div>
+        <div class="mapwrap"><div class="map" id="map-hamburg"><div class="placeholder">Map loads with an internet connection…</div></div><div class="maphint">Tap a marker for each Hamburg sight · everything's a short U-Bahn hop from the Novotel</div></div>
       </div>
     </section>
 
@@ -399,11 +452,12 @@
           <li><b><a href="https://www.google.com/maps/search/?api=1&query=Jelling+Stones+Denmark">Jelling</a></b><span class="tag pick">Our pick</span><br>The Jelling Stones — Viking royal runestones and a brilliant visitor centre, 30 min before Billund. Free.</li>
           <li><b><a href="https://www.google.com/maps/search/?api=1&query=Sankt+Peter-Ording+Strand">Sankt Peter-Ording</a></b><span class="tag detour">Beach detour</span><br>A vast North Sea beach with the famous stilt houses, mudflat walks in the Wadden Sea and kite-/sand-surfing — a proper leg-stretch on the sand (~2 hrs west via the A23; you can then carry on up the west coast into Denmark).</li>
         </ul>
+        <div class="mapwrap"><div class="map" id="map-ham-bil"><div class="placeholder">Map loads with an internet connection…</div></div><div class="mapcap"><span class="k">Main route (A7)</span><span class="k teal">Beach detour (west coast)</span></div></div>
       </div>
     </div>
 
     <!-- 5 -->
-    <section class="leg">
+    <section class="leg" id="leg-billund">
       <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
       <div class="card">
         <div class="toprow"><span class="eyebrow">Sun 23 – Thu 27 · 5 nights</span><span class="pill fixed">Booked · fixed</span></div>
@@ -419,6 +473,7 @@
             <li><b><a href="https://www.google.com/maps/search/?api=1&query=Givskud+Zoo+Zootopia">Givskud Zoo · Zootopia</a></b> — safari park &amp; dinosaurs, ~20 min from Lalandia if you'd rather stay close.</li>
           </ul>
         </div>
+        <div class="mapwrap"><div class="map" id="map-billund"><div class="placeholder">Map loads with an internet connection…</div></div><div class="maphint">Tap a marker · Lalandia/Legoland base plus the Wadden Sea coast day-trip (Ribe, Esbjerg)</div></div>
       </div>
     </section>
 
@@ -428,14 +483,15 @@
       <div class="dcard">
         <span class="eyebrow">On the road · Billund → Bremen · ~4.25 hrs</span>
         <ul class="stops">
-          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Lueneburg+Altstadt">Lüneburg</a></b><span class="tag pick">Our pick</span><br>Crooked-gabled Hanseatic old town just before Hamburg — a lovely lunch break.</li>
-          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Wikinger+Museum+Haithabu+Schleswig">Haithabu / Schleswig</a></b><span class="tag detour">If not already</span><br>The Viking houses, if you didn't catch them heading up.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Schleswig+Schlei+Altstadt">Schleswig</a></b><span class="tag pick">Our pick · lunch</span><br>Right on the A7 (~2 hrs in): a pretty Schlei-fjord town with the Holm fishing quarter and waterfront cafés, a big lakeside park with a playground for the kids, and Schloss Gottorf — plus the Haithabu Viking houses 4 km away if you skipped them heading up.</li>
+          <li><b><a href="https://www.google.com/maps/search/?api=1&query=Rendsburg+Nord-Ostsee-Kanal">Rendsburg</a></b><span class="tag detour">Alt · right on the road</span><br>On the A7 at the Kiel Canal — grab a bite and watch huge ships pass "over" the road.</li>
         </ul>
+        <div class="mapwrap"><div class="map" id="map-bil-bre"><div class="placeholder">Map loads with an internet connection…</div></div><div class="maphint">Billund → Bremen · lunch stop at Schleswig (on the A7)</div></div>
       </div>
     </div>
 
     <!-- 6 -->
-    <section class="leg">
+    <section class="leg" id="leg-bremen">
       <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
       <div class="card">
         <div class="toprow"><span class="eyebrow">Fri 28 · 1 night</span><span class="pill fixed">Booked · fixed</span></div>
@@ -456,11 +512,12 @@
           <li><b><a href="https://www.google.com/maps/search/?api=1&query=Gravensteen+Ghent">Ghent</a></b><span class="tag pick">Our pick</span><span class="book">Book ahead</span><br>Gravensteen castle, St Bavo's and the van Eyck altarpiece, the Graslei quays — roll in late afternoon, then on to Bruges (~50 min).</li>
           <li><b><a href="https://www.google.com/maps/search/?api=1&query=Antwerp+Central+Station">Antwerp</a></b><span class="tag detour">Alt near the end</span><br>Grand station, cathedral and chocolate, ~1.25 hrs before Bruges.</li>
         </ul>
+        <div class="mapwrap"><div class="map" id="map-bre-bru"><div class="placeholder">Map loads with an internet connection…</div></div><div class="maphint">Bremen → Bruges · Utrecht (halfway), then Ghent near the end</div></div>
       </div>
     </div>
 
     <!-- 7 -->
-    <section class="leg">
+    <section class="leg" id="leg-bruges">
       <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l2-5h9l3 5"/><path d="M3 17h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span>
       <div class="card">
         <div class="toprow"><span class="eyebrow">Sat 29 – Sun 30 · 2 nights</span><span class="pill flex">Booked · flexible</span></div>
@@ -468,17 +525,31 @@
         <h3><a href="https://www.google.com/maps/search/?api=1&query=Novotel+Brugge+Centrum">Novotel Brugge Centrum</a></h3>
         <p>Historic-centre base for the last leg before home.</p>
         <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Bremen → Bruges ~5.25 hrs</span>
+        <div class="daytrip">
+          <span class="eyebrow">Things to do · 2 nights in Bruges</span>
+          <ul>
+            <li><b><a href="https://www.google.com/maps/search/?api=1&query=Belfry+of+Bruges+Markt">Markt &amp; the Belfry</a></b> — climb the 366 steps for the big rooftop view (go early, ~9:30, to beat the queue); the carillon chimes through the day.</li>
+            <li><b><a href="https://www.google.com/maps/search/?api=1&query=Bruges+canal+boat+tour+Rozenhoedkaai">Canal cruise</a></b> — the 30-minute boat trip is the kids' highlight; piers dotted around the centre.</li>
+            <li><b><a href="https://www.google.com/maps/search/?api=1&query=Historium+Brugge">Historium Brugge</a></b> — an immersive/VR journey back to 1435 with an interactive family trail; a great wet-weather option, right on the Markt.</li>
+            <li><b><a href="https://www.google.com/maps/search/?api=1&query=Choco-Story+Bruges">Choco-Story</a></b> &amp; the <b><a href="https://www.google.com/maps/search/?api=1&query=Frietmuseum+Bruges">Frietmuseum</a></b> — chocolate demos and tastings (workshops for 7+), plus a short, fun fries museum — waffles and frites all round.</li>
+            <li><b><a href="https://www.google.com/maps/search/?api=1&query=Minnewater+Begijnhof+Bruges">Minnewater &amp; the Beguinage</a></b> — the willow-fringed "Lake of Love" and the quiet Beguinage; the Astridpark playground is close by for a run-around.</li>
+            <li><b><a href="https://www.google.com/maps/search/?api=1&query=De+Halve+Maan+Brewery+Bruges">De Halve Maan brewery</a></b> — a Bruges beer tour for the grown-ups (famous for its underground beer pipeline).</li>
+          </ul>
+          <p class="steer" style="margin-top:10px;">A relaxed two days: Belfry + canal cruise + a wander on day one; Historium and the chocolate/fries museums (or a Minnewater picnic) on day two — with Ghent already covered on the drive in.</p>
+        </div>
+        <div class="mapwrap"><div class="map" id="map-bruges"><div class="placeholder">Map loads with an internet connection…</div></div><div class="maphint">Tap a marker for each Bruges spot · all a short walk from the Novotel</div></div>
       </div>
     </section>
 
     <!-- 8 -->
-    <section class="leg">
+    <section class="leg" id="leg-home">
       <span class="node" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 12h16"/></svg></span>
       <div class="card">
         <div class="toprow"><span class="eyebrow">Mon 31 · 19:00</span><span class="pill fixed">Booked · fixed</span></div>
-        <h3>Eurotunnel, Calais → Folkestone</h3>
-        <p>Leave Bruges with a comfortable buffer for the run to Calais.</p>
+        <h3>Eurotunnel, then home to Surbiton</h3>
+        <p>Leave Bruges with a comfortable buffer for Calais and the 19:00 Eurotunnel, then <b>Folkestone → home to Surbiton</b>.</p>
         <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Bruges → Calais ~1.25 hrs</span>
+        <div class="mapwrap"><div class="map" id="map-home"><div class="placeholder">Map loads with an internet connection…</div></div><div class="maphint">Bruges → Calais · Eurotunnel (dashed) · Folkestone → Surbiton (home)</div></div>
       </div>
     </section>
 
@@ -490,7 +561,7 @@
       <li><input type="checkbox" checked> <span><b>Book Moxy Bremen</b> — done, booked on a non-flexible rate.</span></li>
       <li class="key"><input type="checkbox"> <span><b>Pre-book Miniatur Wunderland</b> — Saturday-morning slot (do this early).</span></li>
       <li><input type="checkbox"> <span>Decide <b>Novotel Alster parking</b> — hotel garage vs P+R.</span></li>
-      <li><input type="checkbox"> <span>Plan the <b>Amsterdam day-trip</b> from Koningshof (fit This is Holland in here).</span></li>
+      <li><input type="checkbox"> <span><b>Amsterdam:</b> pre-book Van Gogh (south-side day-trip) and This is Holland (Noord night).</span></li>
       <li><input type="checkbox"> <span>Optional — pick <b>dinner spots</b> near the Alster / harbour for Hamburg.</span></li>
     </ul>
   </section>
@@ -501,5 +572,212 @@
   </footer>
 
 </div>
+<script>
+(function(){
+  function init(){
+    if (typeof L === 'undefined') return; // offline / CDN blocked → placeholders remain
+    var AMBER='#e6a02f', TEAL='#22707a', INK='#13243b';
+    var MAPS=[];
+    function baseMap(id){
+      var el=document.getElementById(id); if(!el) return null;
+      el.innerHTML='';
+      var m=L.map(id,{scrollWheelZoom:false});
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(m);
+      MAPS.push(m);
+      return m;
+    }
+    function dotIcon(color){
+      return L.divIcon({className:'',html:'<span style="display:block;width:15px;height:15px;border-radius:50%;background:'+color+';border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)"></span>',iconSize:[15,15],iconAnchor:[7,7]});
+    }
+    function numIcon(n,color){
+      return L.divIcon({className:'',html:'<span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:'+color+';color:#3a2600;font:700 12px/1 monospace;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">'+n+'</span>',iconSize:[24,24],iconAnchor:[12,12]});
+    }
+    function pts(map,arr,color){
+      var lls=[];
+      arr.forEach(function(p){ lls.push([p.lat,p.lng]); L.marker([p.lat,p.lng],{icon:dotIcon(color)}).addTo(map).bindPopup('<b>'+p.name+'</b>'); });
+      return lls;
+    }
+    function line(map,lls,color){ if(lls.length>1) L.polyline(lls,{color:color,weight:3,opacity:.85}).addTo(map); }
+    function fit(map,lls){ if(lls.length>1) map.fitBounds(lls,{padding:[30,30]}); else if(lls.length) map.setView(lls[0],12); }
+    function straight(map,wps,color,dashed){ var o={color:color,weight:3,opacity:.85}; if(dashed){o.dashArray='6,7';o.opacity=.7;} L.polyline(wps,o).addTo(map); }
+    function roadLine(map,wps,color){ // actual driving route via OSRM, with straight fallback
+      var q=wps.map(function(p){return p[1]+','+p[0];}).join(';');
+      fetch('https://router.project-osrm.org/route/v1/driving/'+q+'?overview=full&geometries=geojson')
+        .then(function(r){return r.json();})
+        .then(function(d){
+          if(d&&d.routes&&d.routes[0]){ L.polyline(d.routes[0].geometry.coordinates.map(function(c){return [c[1],c[0]];}),{color:color,weight:4,opacity:.85}).addTo(map); }
+          else { straight(map,wps,color); }
+        })
+        .catch(function(){ straight(map,wps,color); });
+    }
+    function crossLine(map,a,b){ straight(map,[a,b],'#7d8a98',true); } // ferry / tunnel
+
+    (function(){ // overview: home (start/end) + indicative road routes + drill-down markers
+      var map=baseMap('map-overview'); if(!map) return;
+      function go(id){ var el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+      var SUR=[51.393,-0.304], SOU=[51.535,0.716], HAR=[51.95,1.29], KON=[52.19,4.44], CAL=[50.957,1.852], FOL=[51.081,1.166];
+      var stops=[
+        {n:'Harwich (ferry, via Southend)',lat:51.95,lng:1.29,id:'leg-ferry'},
+        {n:'Koningshof, Rijnsburg',lat:52.19,lng:4.44,id:'leg-koningshof'},
+        {n:'Amsterdam (Noord)',lat:52.397,lng:4.938,id:'leg-amsterdam'},
+        {n:'Hamburg',lat:53.56,lng:10.02,id:'hamburg'},
+        {n:'Billund',lat:55.73,lng:9.13,id:'leg-billund'},
+        {n:'Bremen',lat:53.083,lng:8.813,id:'leg-bremen'},
+        {n:'Bruges',lat:51.208,lng:3.224,id:'leg-bruges'},
+        {n:'Folkestone',lat:51.081,lng:1.166,id:'leg-home'}
+      ];
+      // outward legs in teal (via the scenic routes), return legs in amber, crossings dashed
+      roadLine(map,[SUR,SOU,HAR],TEAL);                        // outward: Surbiton → Southend → Harwich
+      crossLine(map,HAR,KON);                                  // ferry (dashed)
+      roadLine(map,[KON,[52.397,4.938],[52.513,5.043],[53.073,5.336],[53.219,6.568],[53.56,10.02],[54.309,8.643],[55.73,9.13]],TEAL); // outward via Afsluitdijk & Sankt Peter-Ording → Billund
+      roadLine(map,[[55.73,9.13],[53.083,8.813],[51.208,3.224],CAL],AMBER); // return: Billund → Bremen → Bruges → Calais
+      crossLine(map,CAL,FOL);                                  // Eurotunnel (dashed)
+      roadLine(map,[FOL,SUR],AMBER);                           // return: Folkestone → Surbiton
+      pts(map,[{name:'Afsluitdijk (outward)',lat:53.073,lng:5.336},{name:'Groningen (outward)',lat:53.219,lng:6.568},{name:'Sankt Peter-Ording (outward)',lat:54.309,lng:8.643}],TEAL);
+      // home marker (start & finish)
+      var homeIcon=L.divIcon({className:'',html:'<span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:'+INK+';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/></svg></span>',iconSize:[26,26],iconAnchor:[13,13]});
+      L.marker(SUR,{icon:homeIcon}).addTo(map).bindTooltip('Surbiton — home (start & finish)',{direction:'top',offset:[0,-13]}).on('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+      L.marker(SOU,{icon:dotIcon(AMBER)}).addTo(map).bindTooltip('Southend-on-Sea (day visit)',{direction:'top',offset:[0,-8]}).on('click',function(){ go('leg-ferry'); });
+      // numbered stop markers (drill-down)
+      stops.forEach(function(s,idx){ (function(id){
+        L.marker([s.lat,s.lng],{icon:numIcon(idx+1,AMBER)}).addTo(map).bindTooltip(s.n,{direction:'top',offset:[0,-12]}).on('click',function(){go(id);});
+      })(s.id); });
+      fit(map,[SUR,SOU,CAL].concat(stops.map(function(s){return [s.lat,s.lng];})));
+    })();
+
+    (function(){ // Ferry day (15th): Surbiton → Southend → Harwich → [ferry] → Hook of Holland
+      var map=baseMap('map-ferry'); if(!map) return;
+      var SUR=[51.393,-0.304], SOU=[51.535,0.716], HAR=[51.948,1.255], HOK=[51.977,4.128];
+      roadLine(map,[SUR,SOU,HAR],AMBER);
+      crossLine(map,HAR,HOK);
+      pts(map,[{name:'Surbiton (home)',lat:SUR[0],lng:SUR[1]},{name:'Southend-on-Sea (day visit)',lat:SOU[0],lng:SOU[1]},{name:'Harwich (evening ferry)',lat:HAR[0],lng:HAR[1]},{name:'Hook of Holland',lat:HOK[0],lng:HOK[1]}],AMBER);
+      fit(map,[SUR,SOU,HAR,HOK]);
+    })();
+
+    (function(){ // Amsterdam POIs
+      var map=baseMap('map-amsterdam'); if(!map) return;
+      fit(map,pts(map,[
+        {name:'Mercure Amsterdam Noord (base)',lat:52.397,lng:4.938},
+        {name:'This is Holland',lat:52.3865,lng:4.9020},
+        {name:'Oedipus Brewery',lat:52.3950,lng:4.9190},
+        {name:'NEMO Science Museum',lat:52.3740,lng:4.9120},
+        {name:'Van Gogh Museum',lat:52.3584,lng:4.8811},
+        {name:'Foodhallen',lat:52.3660,lng:4.8690},
+        {name:'Canal cruises (Centraal)',lat:52.3770,lng:4.8990}
+      ],TEAL));
+    })();
+
+    (function(){ // Amsterdam -> Hamburg, two routes
+      var map=baseMap('map-ams-ham'); if(!map) return;
+      var AMS=[52.397,4.938], HAM=[53.56,10.02];
+      var direct=[AMS,[52.098,5.818],[52.279,8.047],HAM];
+      var scenic=[AMS,[52.513,5.043],[53.073,5.336],[53.219,6.568],HAM];
+      roadLine(map,direct,AMBER); roadLine(map,scenic,TEAL);
+      pts(map,[{name:'Amsterdam',lat:AMS[0],lng:AMS[1]},{name:'Hamburg',lat:HAM[0],lng:HAM[1]}],INK);
+      pts(map,[{name:'Kröller-Müller / Hoge Veluwe',lat:52.098,lng:5.818},{name:'Osnabrück',lat:52.279,lng:8.047}],AMBER);
+      pts(map,[{name:'Edam',lat:52.513,lng:5.043},{name:'Afsluitdijk (Wadden Center)',lat:53.073,lng:5.336},{name:'Groningen',lat:53.219,lng:6.568},{name:'Enkhuizen (Zuiderzee Museum)',lat:52.712,lng:5.301}],TEAL);
+      fit(map,direct.concat(scenic));
+    })();
+
+    (function(){ // Hamburg POIs
+      var map=baseMap('map-hamburg'); if(!map) return;
+      fit(map,pts(map,[
+        {name:'Novotel Hamburg City Alster (base)',lat:53.560,lng:10.020},
+        {name:'Miniatur Wunderland',lat:53.5435,lng:9.9885},
+        {name:'Speicherstadt',lat:53.5445,lng:9.9895},
+        {name:'Elbphilharmonie',lat:53.5413,lng:9.9841},
+        {name:'Landungsbrücken (harbour)',lat:53.5460,lng:9.9690},
+        {name:'Außenalster',lat:53.5670,lng:10.0080},
+        {name:'Hamburger DOM',lat:53.5560,lng:9.9700},
+        {name:'Planten un Blomen',lat:53.5610,lng:9.9810},
+        {name:'Altona Fischmarkt',lat:53.5450,lng:9.9510}
+      ],TEAL));
+    })();
+
+    (function(){ // Hamburg -> Billund
+      var map=baseMap('map-ham-bil'); if(!map) return;
+      var HAM=[53.56,10.02], BIL=[55.73,9.13];
+      var main=[HAM,[54.492,9.565],[55.756,9.419],BIL];
+      var beach=[HAM,[54.309,8.643],[55.328,8.766],BIL];
+      roadLine(map,main,AMBER); roadLine(map,beach,TEAL);
+      pts(map,[{name:'Hamburg',lat:HAM[0],lng:HAM[1]},{name:'Billund',lat:BIL[0],lng:BIL[1]}],INK);
+      pts(map,[{name:'Haithabu Viking Museum',lat:54.492,lng:9.565},{name:'Jelling stones',lat:55.756,lng:9.419}],AMBER);
+      pts(map,[{name:'Sankt Peter-Ording (beach)',lat:54.309,lng:8.643}],TEAL);
+      fit(map,main.concat(beach));
+    })();
+
+    (function(){ // Billund area
+      var map=baseMap('map-billund'); if(!map) return;
+      fit(map,pts(map,[
+        {name:'Lalandia / Legoland Billund (base)',lat:55.735,lng:9.128},
+        {name:'Ribe (old town + Viking centre)',lat:55.328,lng:8.766},
+        {name:'Esbjerg (Men at Sea, Wadden Sea)',lat:55.516,lng:8.401},
+        {name:'Givskud Zoo · Zootopia',lat:55.845,lng:9.243}
+      ],TEAL));
+    })();
+
+    (function(){ // Billund -> Bremen
+      var map=baseMap('map-bil-bre'); if(!map) return;
+      var r=[[55.73,9.13],[54.521,9.568],[53.083,8.813]];
+      roadLine(map,r,AMBER);
+      pts(map,[{name:'Billund',lat:55.73,lng:9.13},{name:'Schleswig (lunch)',lat:54.521,lng:9.568},{name:'Bremen',lat:53.083,lng:8.813}],AMBER);
+      fit(map,r);
+    })();
+
+    (function(){ // Bremen -> Bruges
+      var map=baseMap('map-bre-bru'); if(!map) return;
+      var r=[[53.083,8.813],[52.091,5.121],[51.221,4.399],[51.055,3.725],[51.208,3.224]];
+      roadLine(map,r,AMBER);
+      pts(map,[{name:'Bremen',lat:53.083,lng:8.813},{name:'Utrecht (halfway)',lat:52.091,lng:5.121},{name:'Antwerp',lat:51.221,lng:4.399},{name:'Ghent',lat:51.055,lng:3.725},{name:'Bruges',lat:51.208,lng:3.224}],AMBER);
+      fit(map,r);
+    })();
+
+    (function(){ // Bruges POIs
+      var map=baseMap('map-bruges'); if(!map) return;
+      fit(map,pts(map,[
+        {name:'Novotel Brugge Centrum (base)',lat:51.2015,lng:3.2240},
+        {name:'Markt & Belfry',lat:51.2085,lng:3.2246},
+        {name:'Canal cruise (Rozenhoedkaai)',lat:51.2076,lng:3.2277},
+        {name:'Historium Brugge',lat:51.2089,lng:3.2243},
+        {name:'Choco-Story',lat:51.2110,lng:3.2268},
+        {name:'Frietmuseum',lat:51.2118,lng:3.2247},
+        {name:'Minnewater & Beguinage',lat:51.2010,lng:3.2255},
+        {name:'De Halve Maan brewery',lat:51.2027,lng:3.2233}
+      ],TEAL));
+    })();
+
+    (function(){ // Home (31st): Bruges → Calais → [tunnel] → Folkestone → Surbiton
+      var map=baseMap('map-home'); if(!map) return;
+      var BRU=[51.208,3.224], CAL=[50.957,1.852], FOL=[51.096,1.121], SUR=[51.393,-0.304];
+      roadLine(map,[BRU,CAL],AMBER);
+      crossLine(map,CAL,FOL);
+      roadLine(map,[FOL,SUR],AMBER);
+      pts(map,[{name:'Bruges',lat:BRU[0],lng:BRU[1]},{name:'Calais (Eurotunnel)',lat:CAL[0],lng:CAL[1]},{name:'Folkestone',lat:FOL[0],lng:FOL[1]},{name:'Surbiton (home)',lat:SUR[0],lng:SUR[1]}],AMBER);
+      fit(map,[BRU,CAL,FOL,SUR]);
+    })();
+    window.addEventListener('load',function(){ setTimeout(function(){ MAPS.forEach(function(m){ try{m.invalidateSize();}catch(e){} }); },250); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<script>
+(function(){
+  function initNav(){
+    var ribbon=document.getElementById('ribbon'); if(!ribbon) return;
+    var items=[].slice.call(ribbon.querySelectorAll('li[data-target]'));
+    var sections=items.map(function(li){return document.getElementById(li.getAttribute('data-target'));});
+    items.forEach(function(li){ li.addEventListener('click',function(){ var el=document.getElementById(li.getAttribute('data-target')); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }); });
+    function spy(){
+      var y=window.pageYOffset + ribbon.offsetHeight + 24, idx=0;
+      for(var i=0;i<sections.length;i++){ var s=sections[i]; if(s && (s.getBoundingClientRect().top + window.pageYOffset) <= y) idx=i; }
+      for(var j=0;j<items.length;j++){ items[j].classList.toggle('active', j===idx); }
+    }
+    window.addEventListener('scroll',spy,{passive:true});
+    window.addEventListener('resize',spy);
+    spy();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initNav); else initNav();
+})();
+</script>
 </body>
 </html>
